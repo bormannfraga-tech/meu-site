@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Doc2Quiz AI</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Inter',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    background:
+    radial-gradient(circle at top left,#4f46e5 0%,transparent 40%),
+    radial-gradient(circle at bottom right,#2563eb 0%,transparent 35%),
+    #050816;
+    color:white;
+}
+
+/* Fundo borrado */
+
+.blur{
+    position:absolute;
+    width:500px;
+    height:500px;
+    border-radius:50%;
+    filter:blur(120px);
+    opacity:.35;
+}
+
+.b1{
+    background:#3b82f6;
+    top:-180px;
+    left:-180px;
+}
+
+.b2{
+    background:#8b5cf6;
+    right:-180px;
+    bottom:-180px;
+}
+
+/* Card */
+
+.card{
+    position:relative;
+    z-index:5;
+    width:92%;
+    max-width:760px;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.15);
+    backdrop-filter:blur(18px);
+    border-radius:28px;
+    padding:45px;
+    text-align:center;
+    box-shadow:
+    0 20px 70px rgba(0,0,0,.45);
+}
+
+/* Logo */
+
+.logo{
+    width:78px;
+    height:78px;
+    margin:auto;
+    border-radius:22px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:34px;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);
+    box-shadow:0 0 35px rgba(59,130,246,.45);
+}
+
+h1{
+    margin-top:22px;
+    font-size:42px;
+    font-weight:800;
+}
+
+p{
+    margin-top:12px;
+    color:#cbd5e1;
+    line-height:1.7;
+    font-size:17px;
+}
+
+/* Upload */
+
+.upload{
+    margin-top:40px;
+    padding:45px;
+    border:2px dashed rgba(255,255,255,.25);
+    border-radius:22px;
+    cursor:pointer;
+    transition:.35s;
+}
+
+.upload:hover{
+    border-color:#60a5fa;
+    background:rgba(255,255,255,.05);
+    transform:translateY(-3px);
+}
+
+.upload h2{
+    font-size:22px;
+}
+
+.upload span{
+    display:block;
+    margin-top:12px;
+    color:#94a3b8;
+}
+
+input{
+    display:none;
+}
+
+.fileName{
+    margin-top:18px;
+    color:#60a5fa;
+    font-weight:600;
+}
+
+/* Botão */
+
+button{
+    margin-top:35px;
+    border:none;
+    outline:none;
+    cursor:pointer;
+    color:white;
+    font-size:18px;
+    font-weight:700;
+    padding:18px 42px;
+    border-radius:16px;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    transition:.3s;
+    box-shadow:0 15px 35px rgba(37,99,235,.35);
+}
+
+button:hover{
+    transform:translateY(-4px) scale(1.03);
+    box-shadow:0 20px 45px rgba(37,99,235,.55);
+}
+
+/* Rodapé */
+
+.footer{
+    margin-top:30px;
+    color:#64748b;
+    font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="blur b1"></div>
+<div class="blur b2"></div>
+
+<div class="card">
+
+<div class="logo">
+📚
+</div>
+
+<h1>Doc2Quiz AI</h1>
+
+<p>
+Transforme qualquer documento em um quiz interativo
+utilizando Inteligência Artificial.
+</p>
+
+<label class="upload">
+
+<input
+type="file"
+id="file"
+accept=".pdf,.doc,.docx,.txt">
+
+<h2>📄 Arraste seu arquivo aqui</h2>
+
+<span>ou clique para selecionar um documento</span>
+
+<div class="fileName" id="fileName"></div>
+
+</label>
+
+<button id="generate">
+✨ Gerar Quiz
+</button>
+
+<div class="footer">
+Feito para estudantes • Simples • Rápido
+</div>
+
+</div>
+
+<!-- Tela de carregamento -->
+
+<div id="loading" style="display:none; margin-top:35px;">
+
+    <h2 style="margin-bottom:18px;">🤖 Analisando documento...</h2>
+
+    <div style="
+        width:100%;
+        height:12px;
+        background:rgba(255,255,255,.08);
+        border-radius:999px;
+        overflow:hidden;">
+
+        <div id="progressBar" style="
+            width:0%;
+            height:100%;
+            background:linear-gradient(90deg,#3b82f6,#8b5cf6);
+            border-radius:999px;
+            transition:.15s;">
+        </div>
+
+    </div>
+
+    <p id="status"
+       style="margin-top:15px;color:#94a3b8;">
+       Preparando IA...
+    </p>
+
+</div>
+
+<!-- Tela do Quiz -->
+
+<div id="quiz" style="display:none; text-align:left; margin-top:35px;">
+
+<h2 style="margin-bottom:20px;">
+Pergunta 1 de 5
+</h2>
+
+<h3 style="margin-bottom:20px;">
+Qual é o tema principal do documento?
+</h3>
+
+<div class="option">📘 História</div>
+<div class="option">📗 Geografia</div>
+<div class="option">📙 Matemática</div>
+<div class="option">📕 Ciências</div>
+
+<button style="width:100%;margin-top:25px;">
+Próxima →
+</button>
+
+</div>
+/* ===== Animações ===== */
+
+@keyframes fadeUp{
+    from{
+        opacity:0;
+        transform:translateY(25px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.card{
+    animation:fadeUp .8s ease;
+}
+
+.option:hover{
+    transform:translateX(6px);
+    box-shadow:0 0 18px rgba(59,130,246,.35);
+}
+
+button:active{
+    transform:scale(.96);
+}
+
+/* Resultado */
+
+#result{
+    display:none;
+    animation:fadeUp .5s;
+    margin-top:30px;
+}
+
+.score{
+    font-size:70px;
+    font-weight:800;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.small{
+    color:#94a3b8;
+    margin:15px 0 25px;
+}
+
+.restart{
+    width:100%;
+}
